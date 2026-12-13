@@ -16,4 +16,4 @@ width and height are defined at the top of the file along with the length which 
 hello.asm is just a hello world program in assembly 
 
 to run the code 
-nasm -felf64 window.asm  && gcc  window.o conway.o && ./a.out
+nasm -felf64 window.asm && nasm -felf64 conway.asm  && gcc  window.o conway.o && ./a.out
