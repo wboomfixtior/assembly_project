@@ -733,8 +733,6 @@ section .data
 end_program:
 db 0
 
-string_Length:
-dq 200
 
 hello_world:
 db "Hello_World"
@@ -748,8 +746,7 @@ dq 0
 pointer_to_adjacency_array:
 dq 0
 
-loop_counter:
-dd 0
+
 
 next_line:
 db 0x0A
@@ -757,10 +754,7 @@ db 0x0A
 SanityCheck:
 db "hello_world"
 
-OutputTest1:
-db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0
-OutputTest2:
-dq 0, 0, 0, 0,0, 0
+
 
 socket_file_descriptor: dq 0
 id_font: dd 0

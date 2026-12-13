@@ -47,8 +47,6 @@ printGrid:; prints to console the array it is given
     cmp BYTE[rsi], 0x30
     je empty
     syscall; WARNING does not save registers
-    ;syscall; doubles things so that image is more square
-    ;syscall
     jmp not_empty
     empty:
     call print_fill
@@ -113,7 +111,7 @@ return_print: ; copying the array of cells and controling how they look when pri
       jmp end_look
 
       dead_look:
-      add BYTE[rsi+rcx], 0x0A; controls the charicter printed for dead cells
+      add BYTE[rsi+rcx], 0x00; controls the charicter printed for dead cells
       jmp end_look
 
       life_look:
@@ -131,7 +129,7 @@ fill_array:; sets given array to values
         ;rdi is length of array
         ;rsi is location of array
         ;rdx is run extra
-        call safe_print
+        
         mov r8, 10
         mov rcx,0;
 
@@ -211,7 +209,7 @@ check_logic:; checks whether the location being looked at is in the array
     
     cmp r8, 0
     jnl safeCode
-      ;call safe_print2
+      
       jmp end_test
     safeCode:
 
@@ -448,7 +446,7 @@ conway_run:; takes three pointers, one for the living and dead cells, one for ad
         mov QWORD[store2], rsi
         mov QWORD[store3], rcx
 
-        ;push rdi; length of the array
+        
         cmp rdx, 1
         jne skip_setup
 
@@ -481,167 +479,6 @@ conway_run:; takes three pointers, one for the living and dead cells, one for ad
           mov rdx, LENGTH
           call return_print
         
-ret
-
-
-;below was used for testing
-
-;main:; This is called by the C library startup code
-        mov rdi, WIDTH; width of array
-        imul rdi, rdi; lenth of the array 
-      
-        push rdi;
-        call malloc ; alocate space for array
-        mov QWORD[store1], rax ; store pointer to space 
-        pop rdi
-
-        push rdi
-        mov rax, 0 ; clear rax
-        call malloc; alocate space for array
-        mov QWORD[store2], rax ; store pointer to space
-        pop rdi
-
-        push rdi
-        mov rax, 0 ; clear rax
-        call malloc; alocate space for array
-        mov QWORD[store3], rax ; store pointer to space
-        pop rdi
-
-        ;mov rdi, WIDTH 
-        ;mov rsi, [store1]
-        ;call printGrid; prints grid to consle 
-
-        mov rdi, [store1]
-        mov rsi, [store2]
-        mov rdx, 0
-        mov rcx, [store3]
-        call conway_run
-
-        mov rcx, 0
-        contine_loop:
-        push rcx
-
-        mov rdi, [store1]
-        mov rsi, [store2]
-        mov rdx, 0
-        mov rcx, [store3]
-        call conway_run
-
-         ; mov rdi, WIDTH 
-         ; mov rsi, [store3]
-          ; prints grid to consle 
-          pop rcx
-          add rcx, 1
-          cmp rcx, 3
-        jl contine_loop
-
-
-        mov rdi, [store3]
-        call free
-        
-        mov rdi, [store2]
-        call free
-        
-        mov rdi, [store1]
-        call free
-
-        
-
-
-
-
-        call safe_print
-        mov rax, WIDTH
-        mov rdi, 0
-        add rdi, 0x30
-        add rax, 0x30
-        ;call exit_program
-        ;skip:
-        ret                            ; Return from main back into C library wrapper
-safe_print:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
-
-    mov rdx, 13;
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
-ret
-
-safe_print2:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
-
-    mov rdx, 13;
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck2]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
-ret
-safe_print3:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
-
-    mov rdx, 13; char to write 
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck3]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
 ret
 
 print_newline:
@@ -677,15 +514,8 @@ db 0x0A
 filler:
 db 0x20
 
-returnValue:
-db 0, 0
 
-SanityCheck:
-db "this trigered"
-SanityCheck2:
-db "1234567891234"
-SanityCheck3:
-db "/////////////"
+
 
 
 
