@@ -45,9 +45,6 @@ extern  free
 
 section .text
 
-
-
-jmp exit
 ; Create a UNIX domain socket and connect to the X11 server.
 ; @returns The socket file descriptor.
 connect_to_server:
@@ -403,24 +400,6 @@ x11_read_reply:
 
   cmp rax, 1
   jle error
-  
-  ;mov r8, 0
-  ;start_loop:
-  ;cmp r8, 3
-  ;jge endLoop
-
-  ;mov BYTE [OutputTest1+r8], 0
-  ;mov al, BYTE [rsp+r8]
-  ;mov BYTE [OutputTest1+r8], al
-  ;add BYTE [OutputTest1+r8], 0x30
-  
-
-  ;cmp BYTE [rsp+r8], 61
-  ;je exit
-  
-  ;add r8, 1
-  ;jmp start_loop
-  ;endLoop:
 
   mov al, BYTE [rsp]; reads only the first Byte of data which is the event type
 
@@ -712,7 +691,7 @@ exit:
     syscall
 
 
-safe_print:
+safe_print:; used for testing 
   push rax
   push rcx
   push rdx
