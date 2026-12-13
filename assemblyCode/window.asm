@@ -702,7 +702,7 @@ safe_print:; used for testing
   push r10
   push r11
 
-    mov rdx, 32;
+    mov rdx, 11;
     mov rax, 1; write
     mov rdi, 1; to terminal
     lea rsi, [SanityCheck]
