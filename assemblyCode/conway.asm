@@ -14,107 +14,8 @@
 
 
           section .text
-safe_print:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
 
-    mov rdx, 13;
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
-ret
-
-safe_print2:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
-
-    mov rdx, 13;
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck2]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
-ret
-safe_print3:
-  push rax
-  push rcx
-  push rdx
-  push rdi
-  push rsi
-  push r8
-  push r9
-  push r10
-  push r11
-
-    mov rdx, 13; char to write 
-    mov rax, 1; write
-    mov rdi, 1; to terminal
-    lea rsi, [SanityCheck3]
-    syscall
-    call print_newline
-
-  pop r11
-  pop r10
-  pop r9
-  pop r8
-  pop rsi
-  pop rdi
-  pop rdx
-  pop rcx
-  pop rax
-ret
-
-print_newline:
-    mov rdx, 1; bytes to write
-    mov rax, 1;write
-    mov rdi, 1; to terminal
-    mov rsi, nextLine
-    syscall
-ret
-print_fill:
-    mov rdx, 1;
-    mov rax, 1;write
-    mov rdi, 1; to terminal
-    mov rsi, filler
-    syscall
-ret
-printGrid:
+printGrid:; prints to console the array it is given
  
   ;rsi is the pointer to the string
 
@@ -192,7 +93,7 @@ ret
 ;@param rdi origin_array_pointer
 ;@param rsi target_array_pointer
 ;@param rdx length of array
-return_print:
+return_print: ; copying the array of cells and controling how they look when printed 
     mov rcx, 0
     mov rax, 0
    
@@ -208,15 +109,15 @@ return_print:
       je life_look
 
       error_look:
-      add BYTE[rsi+rcx], 0x50
+      add BYTE[rsi+rcx], 0x50 ; shouldent hapen
       jmp end_look
 
       dead_look:
-      add BYTE[rsi+rcx], 0x0A
+      add BYTE[rsi+rcx], 0x0A; controls the charicter printed for dead cells
       jmp end_look
 
       life_look:
-      add BYTE[rsi+rcx], 0x3F
+      add BYTE[rsi+rcx], 0x3F ; controls the charicter printed for living cells
       jmp end_look
 
       end_look:
@@ -226,7 +127,7 @@ return_print:
     leave_loop:
     
 ret
-fill_array:
+fill_array:; sets given array to values 
         ;rdi is length of array
         ;rsi is location of array
         ;rdx is run extra
@@ -258,15 +159,12 @@ fill_array:
         jmp start_fill_loop
         exit_fill_loop:
 ret
-check_logic:
-  ;inputs needed
-   
-  ; how to check -1,0,1 one for x, one for y
-  ;return r8
+check_logic:; checks whether the location being looked at is in the array
    ;rdi,x
    ;rsi,y
    ;rdx,dx 
    ;rcx,dy
+   ;return r8
 
   push r12
   push r13
@@ -330,7 +228,8 @@ check_logic:
     pop r13
     pop r12
 ret
-populate_logic:
+populate_logic: ; takes an array of adjcentcys and does the logic of what cells live and die
+  ; then changes the cell array based on that
   ;rdi desplay mem
   ;rsi ajaency mem
   ;rdx length
@@ -367,7 +266,7 @@ populate_logic:
   jmp populate_start
   populate_end:
 ret
-conway_logic:
+conway_logic: ; takes an array of cells and adds up adjacencys in a seprate array 
   ; rdi is pointer to the array
   ; rsi is the pointer to the array that tracks ajacencys 
   
@@ -538,12 +437,12 @@ conway_logic:
   pop r12
 ret
 
-
-; @param rdi malloc pointer to array one
-; @param rsi malloc pointer to array two
+; @param rdi malloc pointer to cell array 
+; @param rsi malloc pointer to adjacency array 
 ; @param rdx do set up
-; @param rcx malloc pointer to return array
-conway_run:                                       
+; @param rcx malloc pointer to print array
+conway_run:; takes three pointers, one for the living and dead cells, one for adjacencys, and one for printible charicters 
+  ; if set up is 1 will set the bytes in the cell array based on fill_array                                      
 
         mov QWORD[store1], rdi
         mov QWORD[store2], rsi
@@ -566,31 +465,11 @@ conway_run:
 
         mov rsi, [store1]
         call printGrid
-        ;mov rsi, [store2]
-        ;call printGrid
 
         jmp end_of_set_up
         
         skip_setup:
 
-        
-        ; mov rdi, WIDTH 
-        ; mov rsi, [store1]
-        ; call printGrid; prints grid to consle
-       
-        ; mov rdi, WIDTH 
-        ; mov rsi, [store2]
-        ; call printGrid; prints grid to consle
-       
-        ;mov rax, [store2];this changes nothing
-        ;push rax;this changes nothing
-
-        ;mov rcx, 0
-        ;contine_loop:
-        ;  push rcx
-        ;  mov rdi, WIDTH 
-        ;  mov rsi, [store1]
-        ;  call printGrid; prints grid to consle 
   
           mov rdi, [store1]
           mov rsi, [store2]
@@ -601,28 +480,11 @@ conway_run:
           mov rsi, [store3]
           mov rdx, LENGTH
           call return_print
-
-          ;mov rsi, [store3]
-          ;call printGrid
-          
-
-         ; mov rsi, [store3]
-         ; call printGrid
-
-          ;call safe_print3
-          ;pop rcx
-          ;add rcx, 1
-          ;cmp rcx, 3
-        ;jl contine_loop
-
-
-        
-       
-        
-        
-        
         
 ret
+
+
+;below was used for testing
 
 ;main:; This is called by the C library startup code
         mov rdi, WIDTH; width of array
@@ -696,7 +558,106 @@ ret
         ;call exit_program
         ;skip:
         ret                            ; Return from main back into C library wrapper
+safe_print:
+  push rax
+  push rcx
+  push rdx
+  push rdi
+  push rsi
+  push r8
+  push r9
+  push r10
+  push r11
 
+    mov rdx, 13;
+    mov rax, 1; write
+    mov rdi, 1; to terminal
+    lea rsi, [SanityCheck]
+    syscall
+    call print_newline
+
+  pop r11
+  pop r10
+  pop r9
+  pop r8
+  pop rsi
+  pop rdi
+  pop rdx
+  pop rcx
+  pop rax
+ret
+
+safe_print2:
+  push rax
+  push rcx
+  push rdx
+  push rdi
+  push rsi
+  push r8
+  push r9
+  push r10
+  push r11
+
+    mov rdx, 13;
+    mov rax, 1; write
+    mov rdi, 1; to terminal
+    lea rsi, [SanityCheck2]
+    syscall
+    call print_newline
+
+  pop r11
+  pop r10
+  pop r9
+  pop r8
+  pop rsi
+  pop rdi
+  pop rdx
+  pop rcx
+  pop rax
+ret
+safe_print3:
+  push rax
+  push rcx
+  push rdx
+  push rdi
+  push rsi
+  push r8
+  push r9
+  push r10
+  push r11
+
+    mov rdx, 13; char to write 
+    mov rax, 1; write
+    mov rdi, 1; to terminal
+    lea rsi, [SanityCheck3]
+    syscall
+    call print_newline
+
+  pop r11
+  pop r10
+  pop r9
+  pop r8
+  pop rsi
+  pop rdi
+  pop rdx
+  pop rcx
+  pop rax
+ret
+
+print_newline:
+    mov rdx, 1; bytes to write
+    mov rax, 1;write
+    mov rdi, 1; to terminal
+    mov rsi, nextLine
+    syscall
+ret
+print_fill:
+    mov rdx, 1;
+    mov rax, 1;write
+    mov rdi, 1; to terminal
+    mov rsi, filler
+    syscall
+ret
             
 section .data 
 
